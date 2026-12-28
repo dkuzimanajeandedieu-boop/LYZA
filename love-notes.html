@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090709">
+  <title>Our Love Notes</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff1f4;
+      --muted: #c9aeb7;
+      --pink: #f4748f;
+      --rose: #ff829f;
+      --black: #090709;
+      --card: #171115;
+      --line: #38212a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: var(--black); font-family: "Segoe UI", "Trebuchet MS", sans-serif; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .gate { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; background: rgba(9, 7, 9, .97); }
+    .gate[hidden] { display: none; }
+    .gate-card { width: min(100%, 470px); padding: clamp(30px, 7vw, 56px); text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 28px; }
+    .gate-heart { margin-bottom: 12px; color: #ff1937; font-size: 46px; }
+    .gate-card h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+    .gate-card > p:not(.eyebrow) { color: var(--muted); line-height: 1.7; }
+    .gate-form { display: flex; gap: 10px; margin-top: 24px; }
+    .gate-error { min-height: 1.4em; margin: 12px 0 0; color: var(--rose); font-size: .9rem; }
+    .hearts { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .heart { position: absolute; bottom: -50px; color: rgba(255, 25, 55, .8); animation: float-up linear infinite; user-select: none; }
+    @keyframes float-up { from { transform: translateY(0) rotate(0deg); opacity: 0; } 12% { opacity: .8; } 88% { opacity: .65; } to { transform: translateY(-115vh) rotate(28deg); opacity: 0; } }
+    header, main, footer { position: relative; z-index: 1; }
+    header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px clamp(20px, 7vw, 90px); background: rgba(23, 17, 21, .92); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+    .brand { color: var(--rose); font-family: Georgia, serif; font-size: 1.2rem; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { color: var(--muted); font-size: .9rem; text-decoration: none; }
+    nav a:hover, .footer-link:hover { color: var(--rose); }
+    main { width: min(100% - 36px, 980px); margin: 0 auto; }
+    .hero { padding: clamp(65px, 12vw, 130px) 10px 60px; text-align: center; }
+    .eyebrow { margin: 0 0 13px; color: var(--rose); font-size: .76rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+    h1 { margin: 0; font-size: clamp(2.8rem, 9vw, 5.2rem); }
+    .intro { max-width: 570px; margin: 18px auto 0; color: var(--muted); line-height: 1.8; }
+    .panel { margin-bottom: 28px; padding: clamp(24px, 5vw, 48px); background: rgba(9, 7, 9, .92); border: 1px solid var(--line); border-radius: 28px; }
+    .section-heading { margin-bottom: 30px; text-align: center; }
+    .section-heading h2 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); }
+    .section-heading p:last-child { margin: 0; color: var(--muted); }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 17px; }
+    .note-card, .empty-state, .form-card { background: var(--card); border: 1px solid var(--line); border-radius: 19px; }
+    .note-card { position: relative; min-height: 165px; padding: 22px 48px 22px 22px; }
+    .sync-status { color: var(--muted); font-size: .88rem; text-align: center; }
+    .note-author { margin-bottom: 10px; color: var(--rose); font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .note-card h3 { margin: 0 0 9px; font-size: 1.35rem; }
+    .note-card p { margin: 0; color: var(--muted); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entry-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
+    .entry-actions button { padding: 5px 9px; color: var(--muted); background: var(--black); border: 1px solid var(--line); border-radius: 9px; font-size: .8rem; }
+    .entry-actions button:hover { color: var(--rose); border-color: var(--rose); }
+    .remove-button { background: transparent !important; border: 0 !important; }
+    .edit-form { display: grid; gap: 10px; }
+    .edit-form textarea { margin: 0; }
+    .edit-actions { display: flex; gap: 10px; }
+    .edit-actions button { flex: 1; }
+    .button.secondary { color: var(--rose); background: transparent; border: 1px solid var(--line); }
+    .button.secondary:hover { background: #38212a; }
+    .empty-state { grid-column: 1 / -1; padding: 28px; color: var(--muted); text-align: center; }
+    .featured-note { margin: 0 auto 30px; padding: clamp(26px, 5vw, 48px); text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+    .featured-note blockquote { max-width: 680px; margin: 20px auto 0; color: var(--rose); font-family: Georgia, serif; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.6; }
+    .featured-note .signature { margin: 16px 0 0; color: var(--muted); font-style: italic; }
+    .form-card { max-width: 680px; margin: 28px auto 0; padding: clamp(20px, 4vw, 30px); }
+    .form-card h3 { margin: 0 0 17px; font-size: 1.5rem; text-align: center; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    input, textarea { width: 100%; min-width: 0; padding: 13px 15px; color: var(--ink); background: var(--black); border: 1px solid var(--line); border-radius: 12px; outline: none; }
+    input::placeholder, textarea::placeholder { color: #806b73; }
+    input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(244, 116, 143, .14); }
+    textarea { min-height: 100px; margin-bottom: 12px; resize: vertical; }
+    .button { width: 100%; padding: 13px 18px; color: white; background: #bd4d6c; border: 0; border-radius: 12px; font-weight: 650; }
+    .button:hover { background: #a63e5d; }
+    footer { padding: 36px 20px 50px; color: var(--muted); text-align: center; }
+    footer span { color: #ff1937; }
+    .footer-link { color: var(--rose); text-decoration: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 560px) { header { align-items: flex-start; flex-direction: column; gap: 10px; } nav { gap: 14px; } .form-row { grid-template-columns: 1fr; } .gate-form { flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-heart" aria-hidden="true">♥</div>
+      <p class="eyebrow">A little surprise for you</p>
+      <h1>Our secret place</h1>
+      <p>Type our secret word to open your love notes.</p>
+      <form class="gate-form" id="unlock-form">
+        <label class="sr-only" for="secret-word">Secret word</label>
+        <input id="secret-word" type="password" placeholder="Our secret word" autocomplete="off" required>
+        <button class="button" type="submit">Open my heart</button>
+      </form>
+      <p class="gate-error" id="gate-error" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="page-content" hidden>
+    <header>
+      <a class="brand" href="index.html">♥ our little world</a>
+      <nav aria-label="Main navigation">
+        <a href="memories.html">Memories</a>
+        <a href="our-story.html">Our story</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Little messages, big love</p>
+        <h1 id="page-title">Our love notes</h1>
+        <p class="intro">A place for the sweet words, little reminders, and messages from the heart that make an ordinary day feel special.</p>
+      </section>
+      <section class="panel" aria-labelledby="notes-heading">
+        <div class="featured-note">
+          <p class="eyebrow">A reminder, whenever you need one</p>
+          <blockquote>“I love the way the ordinary days become extraordinary just because I get to spend them with you.”</blockquote>
+          <p class="signature">Always yours ♥</p>
+        </div>
+        <div class="section-heading">
+          <p class="eyebrow">Words from our hearts</p>
+          <h2 id="notes-heading">Little love notes</h2>
+          <p>Love notes sync live between visitors through Supabase.</p>
+        </div>
+        <p class="sync-status" id="sync-status" role="status" aria-live="polite">Connecting to shared love notes…</p>
+        <div class="notes-grid" id="notes-list" aria-live="polite"></div>
+        <form class="form-card" id="note-form">
+          <h3>Leave a love note</h3>
+          <div class="form-row">
+            <label><span class="sr-only">Your name</span><input name="author" placeholder="From (optional)" maxlength="40"></label>
+            <label><span class="sr-only">Note title</span><input name="title" placeholder="A little title (optional)" maxlength="60"></label>
+          </div>
+          <label><span class="sr-only">Your love note</span><textarea name="text" placeholder="Write something lovely..." maxlength="500" required></textarea></label>
+          <button class="button" type="submit">Leave a little love ♥</button>
+        </form>
+      </section>
+    </main>
+    <footer>Made for you, with <span>♥</span>. &nbsp;·&nbsp; <a class="footer-link" href="index.html">Back to our home</a></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script>
+    const SECRET_WORD = "forever";
+    const STORAGE_KEY = "our-little-love-story-v1";
+    const starterNotes = [
+      { title: "Just because", author: "Always yours", text: "You make my world softer, brighter, and so much more fun. I’m really glad it’s you." }
+    ];
+
+    function readStoredNotes() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return null;
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed.notes) ? parsed.notes : null;
+      } catch (error) {
+        console.error("Could not load saved love notes.", error);
+        return null;
+      }
+    }
+
+    function loadNotes() {
+      return readStoredNotes() || starterNotes.map((note) => ({ ...note }));
+    }
+
+    let notes = loadNotes();
+    const list = document.getElementById("notes-list");
+
+    let cloudReady = false;
+
+    function setSyncStatus(message) {
+      document.getElementById("sync-status").textContent = message;
+    }
+
+    function reportSyncError(action, error) {
+      console.error(action, error);
+      setSyncStatus(action + " " + error.message);
+    }
+
+    function setEditingEnabled(enabled) {
+      document.querySelectorAll(".entry-actions button, #note-form input, #note-form textarea, #note-form button")
+        .forEach((control) => { control.disabled = !enabled; });
+    }
+
+    function cloudEntry(row) {
+      return { id: row.id, author: row.author, title: row.title, text: row.content };
+    }
+
+    async function refreshNotes() {
+      notes = (await loveCloud.listEntries("notes")).map(cloudEntry);
+      renderNotes();
+    }
+
+    async function saveNote(note) {
+      try {
+        setSyncStatus("Saving your love note…");
+        await loveCloud.updateEntry(note.id, note);
+        await refreshNotes();
+        setSyncStatus("Changes saved and syncing live.");
+      } catch (error) {
+        try {
+          await refreshNotes();
+        } catch (refreshError) {
+          console.error("Could not reload love notes after the save failed.", refreshError);
+        }
+        reportSyncError("Could not save love note.", error);
+      }
+    }
+
+    function startEdit(entry, fields, onSave, onCancel) {
+      const form = document.createElement("form");
+      form.className = "edit-form";
+      fields.forEach((field) => {
+        const label = document.createElement("label");
+        const hiddenLabel = document.createElement("span");
+        hiddenLabel.className = "sr-only";
+        hiddenLabel.textContent = field.label;
+        const control = document.createElement(field.multiline ? "textarea" : "input");
+        if (!field.multiline) control.type = "text";
+        control.name = field.name;
+        control.placeholder = field.label;
+        control.maxLength = field.maxLength;
+        control.value = entry[field.name] || "";
+        control.required = Boolean(field.required);
+        label.append(hiddenLabel, control);
+        form.append(label);
+      });
+      const actions = document.createElement("div");
+      actions.className = "edit-actions";
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.className = "button";
+      save.textContent = "Save changes";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "button secondary";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", onCancel);
+      actions.append(save, cancel);
+      form.append(actions);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(form).entries());
+        Object.entries(values).forEach(([name, value]) => { entry[name] = value.trim(); });
+        onSave();
+      });
+      return form;
+    }
+
+    function renderNotes() {
+      list.replaceChildren();
+      if (notes.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No notes yet. Leave the first little message below. ♥";
+        list.append(empty);
+        return;
+      }
+      notes.forEach((note, index) => {
+        const card = document.createElement("article");
+        card.className = "note-card";
+        const author = document.createElement("div");
+        author.className = "note-author";
+        author.textContent = note.author || "A little love";
+        const title = document.createElement("h3");
+        title.textContent = note.title || "A little note";
+        const text = document.createElement("p");
+        text.textContent = note.text || "";
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.setAttribute("aria-label", "Edit " + (note.title || "love note"));
+        edit.addEventListener("click", () => {
+          card.replaceChildren(startEdit(note, [
+            { name: "author", label: "From", maxLength: 40 },
+            { name: "title", label: "Note title", maxLength: 60 },
+            { name: "text", label: "Love note", maxLength: 500, required: true, multiline: true }
+          ], () => { saveNote(note); }, renderNotes));
+          card.querySelector("input").focus();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-button";
+        remove.disabled = !cloudReady;
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + (note.title || "love note"));
+        remove.addEventListener("click", () => {
+          deleteNote(note);
+        });
+        edit.disabled = !cloudReady;
+        actions.append(edit, remove);
+        card.append(author, title, text, actions);
+        list.append(card);
+      });
+    }
+
+    async function deleteNote(note) {
+      try {
+        setSyncStatus("Deleting love note…");
+        await loveCloud.deleteEntry(note.id);
+        await refreshNotes();
+        setSyncStatus("Love note deleted and synced.");
+      } catch (error) {
+        reportSyncError("Could not delete love note.", error);
+      }
+    }
+
+    document.getElementById("note-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form).entries());
+      loveCloud.addEntry("notes", { author: values.author.trim(), title: values.title.trim(), text: values.text.trim() })
+        .then(async () => {
+          form.reset();
+          await refreshNotes();
+          setSyncStatus("Love note saved and syncing live.");
+        })
+        .catch((error) => reportSyncError("Could not add love note.", error));
+    });
+
+    document.getElementById("unlock-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entered = document.getElementById("secret-word").value.trim();
+      const error = document.getElementById("gate-error");
+      if (entered.toLocaleLowerCase() !== SECRET_WORD.toLocaleLowerCase()) {
+        error.textContent = "That’s not our secret word. Try again, sweetheart.";
+        return;
+      }
+      error.textContent = "";
+      document.getElementById("gate").hidden = true;
+      document.getElementById("page-content").hidden = false;
+    });
+
+    renderNotes();
+    setEditingEnabled(false);
+
+    async function connectNotes() {
+      if (!window.loveCloud || !loveCloud.isConfigured) {
+        setSyncStatus("Cloud sync is not configured. Add your Supabase URL and anon key in supabase-config.js.");
+        return;
+      }
+      try {
+        notes = (await loveCloud.initializeEntries("notes", readStoredNotes(), starterNotes)).map(cloudEntry);
+        cloudReady = true;
+        renderNotes();
+        setEditingEnabled(true);
+        setSyncStatus("Live sync connected.");
+        loveCloud.subscribeEntries(() => {
+          refreshNotes().catch((error) => reportSyncError("Could not refresh synced love notes.", error));
+        }, (status, error) => {
+          if (status === "SUBSCRIBED") setSyncStatus("Live sync connected.");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            reportSyncError("Live sync disconnected.", error || new Error(status));
+          }
+        });
+      } catch (error) {
+        reportSyncError("Could not connect to shared love notes.", error);
+      }
+    }
+    connectNotes();
+    const hearts = document.getElementById("hearts");
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart";
+      heart.textContent = i % 3 === 0 ? "♥" : "♡";
+      heart.style.left = (Math.random() * 100) + "%";
+      heart.style.fontSize = (14 + Math.random() * 20) + "px";
+      heart.style.animationDuration = (13 + Math.random() * 13) + "s";
+      heart.style.animationDelay = (-Math.random() * 24) + "s";
+      hearts.append(heart);
+    }
+  </script>
+</body>
+</html>

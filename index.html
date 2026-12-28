@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090709">
+  <title>Our Little Love Story</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #512d3b;
+      --muted: #9a7180;
+      --pink: #f4748f;
+      --rose: #bd4d6c;
+      --paper: #ffe1eb;
+      --line: #f2dfe3;
+      --shadow: 0 18px 55px rgba(111, 53, 73, .1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090709;
+      color: #fff1f4;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+    body.locked { background: #090709; }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -50px;
+      color: rgba(253, 5, 5, 0.986);
+      animation: float-up linear infinite;
+      user-select: none;
+    }
+
+    @keyframes float-up {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      12% { opacity: .8; }
+      88% { opacity: .65; }
+      to { transform: translateY(-115vh) rotate(28deg); opacity: 0; }
+    }
+
+    .gate {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: transparent;
+    }
+
+    .gate-card {
+      width: min(100%, 470px);
+      padding: clamp(30px, 7vw, 56px);
+      text-align: center;
+      color: #fff1f4;
+      background: #171115;
+      border: 1px solid #38212a;
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .gate-heart { font-size: 46px; animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.12); } }
+
+    .eyebrow {
+      margin: 12px 0;
+      color: var(--rose);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, .script { font-family: Georgia, "Times New Roman", serif; }
+    h1 { margin-bottom: 12px; font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 500; }
+    .gate-card > p:not(.eyebrow) { color: #ee9cb7; line-height: 1.7; }
+
+    .gate-form { display: flex; gap: 10px; margin-top: 26px; }
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 13px 15px;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(232, 121, 145, .13); }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .button {
+      padding: 12px 18px;
+      color: white;
+      background: var(--rose);
+      border: 0;
+      border-radius: 13px;
+      font-weight: 650;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { background: #a63e5d; transform: translateY(-1px); }
+    .button.secondary { color: var(--rose); background: #fff0f2; }
+    .button.secondary:hover { background: #ffe3e8; }
+    .error { min-height: 1.4em; margin: 12px 0 0; color: #b23350; font-size: .9rem; }
+
+    .site { position: relative; z-index: 1; display: none; }
+    .site.visible { display: block; animation: appear .7s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 15px clamp(20px, 7vw, 90px);
+      background: rgba(255, 225, 235, .97);
+      border-bottom: 1px solid #e8b7c3;
+      backdrop-filter: blur(14px);
+    }
+    .brand { color: #000; font-family: Georgia, serif; font-size: 1.2rem; font-weight: 700; }
+    .brand-hearts { color: #e00024; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { color: #24151b; font-size: .95rem; font-weight: 700; text-decoration: none; }
+    nav a:hover { color: var(--rose); }
+
+    main { width: min(100% - 40px, 980px); margin: 0 auto; }
+    .hero {
+      min-height: 480px;
+      display: grid;
+      place-items: center;
+      padding: 75px 12px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 690px; }
+    .hero h1 { font-size: clamp(3rem, 9vw, 5.7rem); line-height: 1.02; }
+    .hero .marquee-heading { overflow: hidden; white-space: nowrap; }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 16s linear infinite;
+    }
+    .marquee-track span { flex: none; padding-right: 1.2em; }
+    @keyframes marquee-scroll { to { transform: translateX(-50%); } }
+    .hero .script { margin: 20px 0; color: var(--rose); font-size: clamp(1.35rem, 4vw, 1.9rem); }
+    .hero-copy { max-width: 540px; margin: 0 auto; color: #c9aeb7; line-height: 1.8; }
+    .scroll-link { display: inline-block; margin-top: 30px; color: var(--rose); text-decoration: none; }
+
+    .photo-gallery, .video-gallery {
+      margin: 0 auto 34px;
+      padding: 26px 0 34px;
+      overflow: hidden;
+      background: #171115;
+      border: 1px solid #38212a;
+      border-radius: 24px;
+    }
+    .video-gallery[hidden] { display: none; }
+    .photo-gallery-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 26px 22px;
+    }
+    .photo-gallery-heading h2 {
+      margin: 0;
+      color: #fff1f4;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 500;
+    }
+    .add-picture {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex: none;
+      padding: 10px 15px;
+      color: #fff;
+      background: var(--rose);
+      border: 0;
+      border-radius: 12px;
+      font-weight: 650;
+    }
+    .add-picture:hover { background: #a63e5d; }
+    .add-picture svg { width: 19px; height: 19px; }
+    .photo-input { display: none; }
+    .photo-status { min-height: 1.3em; margin: -10px 26px 12px; color: #c9aeb7; font-size: .85rem; }
+    .photo-marquee { width: 100%; overflow: hidden; }
+    .photo-track {
+      display: flex;
+      width: max-content;
+      animation: photo-scroll 48s linear infinite;
+    }
+    .photo-marquee:hover .photo-track,
+    .photo-marquee:focus-within .photo-track { animation-play-state: paused; }
+    .photo-group { display: flex; flex: none; gap: 16px; padding-right: 16px; }
+    .photo-card {
+      position: relative;
+      width: clamp(190px, 24vw, 250px);
+      height: clamp(270px, 34vw, 340px);
+      flex: none;
+      overflow: hidden;
+      background: #090709;
+      border: 1px solid #50303b;
+      border-radius: 18px;
+    }
+    .photo-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .video-card { height: clamp(200px, 28vw, 270px); }
+    .video-card video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo-card img, .photo-card video { cursor: zoom-in; }
+    .photo-card img:focus-visible, .photo-card video:focus-visible { outline: 3px solid #ff829f; outline-offset: -4px; }
+    .video-empty {
+      margin: 0 26px;
+      padding: 24px;
+      color: #c9aeb7;
+      background: #090709;
+      border: 1px dashed #50303b;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .video-empty[hidden] { display: none; }
+    .photo-delete {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: white;
+      background: rgba(30, 8, 15, .82);
+      border: 1px solid rgba(255, 255, 255, .35);
+      border-radius: 50%;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+    .photo-delete:hover { background: #bd294d; }
+    .photo-delete:disabled { display: none; }
+    @keyframes photo-scroll { to { transform: translateX(-50%); } }
+    .photo-gallery:focus-within .photo-track { animation-play-state: paused; }
+    .media-viewer {
+      width: min(94vw, 1100px);
+      max-width: none;
+      max-height: 92vh;
+      padding: 18px;
+      color: #fff1f4;
+      background: #171115;
+      border: 1px solid #50303b;
+      border-radius: 20px;
+    }
+    .media-viewer::backdrop { background: rgba(0, 0, 0, .88); backdrop-filter: blur(5px); }
+    .viewer-toolbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
+    .viewer-button {
+      min-width: 42px;
+      min-height: 42px;
+      color: white;
+      background: #38212a;
+      border: 1px solid #68404f;
+      border-radius: 12px;
+      font-size: 1.2rem;
+    }
+    .viewer-button:hover { background: #743248; }
+    .viewer-stage { display: grid; min-height: 220px; max-height: 76vh; place-items: center; }
+    .viewer-stage img, .viewer-stage video { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
+    .viewer-caption { margin: 12px 0 0; color: #c9aeb7; text-align: center; }
+
+    section { padding: 68px 0; scroll-margin-top: 76px; }
+    .site #memories, .site #love-notes, .site #our-story {
+      margin-bottom: 26px;
+      padding: 55px clamp(18px, 4vw, 40px);
+      color: #f59aad;
+      background: #c56096;
+      border-radius: 28px;
+    }
+    .section-heading { margin-bottom: 32px; text-align: center; }
+    .section-heading h2 { margin-bottom: 8px; font-size: clamp(2rem, 6vw, 3rem); font-weight: 500; }
+    .section-heading p { color: var(--muted); }
+    .site #memories .section-heading p,
+    .site #love-notes .section-heading p,
+    .site #our-story .section-heading p { color: #c9aeb7; }
+    .site #memories .remove-button,
+    .site #love-notes .remove-button,
+    .site #our-story .remove-button { color: #806b73; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 18px; }
+    .memory-card, .note-card, .form-card {
+      padding: 23px;
+      background: rgba(249, 177, 177, 0.79);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 9px 28px rgba(111, 53, 73, .055);
+    }
+    .site #memories .memory-card,
+    .site #love-notes .note-card,
+    .site #memories .form-card,
+    .site #love-notes .form-card,
+    .site #our-story .form-card {
+      background: #171115;
+      border-color: #38212a;
+      box-shadow: none;
+    }
+    .site #memories .memory-card p,
+    .site #love-notes .note-card p,
+    .site #our-story .story-item p { color: #c9aeb7; }
+    .site #memories .form-card h3,
+    .site #love-notes .form-card h3,
+    .site #our-story .form-card h3 { color: #fff1f4; }
+    .site #memories input,
+    .site #memories textarea,
+    .site #love-notes input,
+    .site #love-notes textarea,
+    .site #our-story input,
+    .site #our-story textarea {
+      color: #fff1f4;
+      background: #090709;
+      border-color: #38212a;
+    }
+    .site #memories input::placeholder,
+    .site #memories textarea::placeholder,
+    .site #love-notes input::placeholder,
+    .site #love-notes textarea::placeholder,
+    .site #our-story input::placeholder,
+    .site #our-story textarea::placeholder { color: #806b73; }
+    .memory-card { position: relative; min-height: 160px; }
+    .note-card { position: relative; padding-right: 42px; }
+    .memory-card .date { color: var(--rose); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .memory-card h3, .note-card h3 { margin: 10px 0 8px; font-family: Georgia, serif; font-size: 1.3rem; font-weight: 500; }
+    .memory-card p, .note-card p { margin-bottom: 0; color: var(--muted); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .remove-button { position: absolute; top: 12px; right: 12px; padding: 5px 8px; color: var(--muted); background: transparent; border: 0; }
+    .remove-button:hover { color: var(--rose); }
+
+    .form-card { margin: 25px auto 0; max-width: 700px; }
+    .form-card h3 { margin-bottom: 16px; font-family: Georgia, serif; font-size: 1.35rem; font-weight: 500; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-card textarea { margin-bottom: 12px; }
+    .form-card .button { width: 100%; }
+
+    .love-section {
+      padding: 55px clamp(20px, 7vw, 70px);
+      text-align: center;
+      background: rgba(248, 155, 199, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+    }
+    .site #love-notes .love-section { background: #171115; border-color: #38212a; }
+    .love-section blockquote {
+      max-width: 680px;
+      margin: 25px auto 0;
+      color: var(--rose);
+      font-family: Georgia, serif;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.55;
+    }
+    .love-section .signature { margin: 18px 0 0; color: var(--muted); font-style: italic; }
+    .site #love-notes .love-section .signature { color: #c9aeb7; }
+    .love-word { font-size: .85rem; }
+
+    .story-list { max-width: 720px; margin: 0 auto; }
+    .story-item { position: relative; margin: 0 0 0 13px; padding: 0 0 28px 30px; border-left: 1px solid #e8b7c3; }
+    .story-item::before { position: absolute; top: 2px; left: -7px; width: 13px; height: 13px; background: var(--pink); border: 3px solid var(--paper); border-radius: 50%; content: ""; }
+    .story-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .story-item .date { color: var(--rose); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .story-item h3 { margin: 7px 0; font-family: Georgia, serif; font-size: 1.35rem; font-weight: 500; }
+    .story-item p { margin: 0; color: var(--muted); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .site #our-story .story-item p { color: #c9aeb7; }
+
+    footer { padding: 45px 20px 55px; color: var(--muted); text-align: center; }
+    footer span { color: var(--rose); }
+    @media (max-width: 560px) {
+      header { align-items: flex-start; flex-direction: column; gap: 10px; }
+      nav { gap: 14px; }
+      .hero { min-height: 420px; }
+      .gate-form { flex-direction: column; }
+      .form-row { grid-template-columns: 1fr; }
+      .photo-gallery-heading { align-items: flex-start; flex-direction: column; padding: 0 18px 18px; }
+      .photo-status { margin-right: 18px; margin-left: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-heart" aria-hidden="true">♥</div>
+      <p class="eyebrow">A little surprise for you</p>
+      <h1>Our secret place</h1>
+      <p>Some memories are too special not to keep close. Type our secret word to come in.</p>
+      <form class="gate-form" id="unlock-form">
+        <label class="sr-only" for="secret-word">Secret word</label>
+        <input id="secret-word" type="password" placeholder="Our secret word" autocomplete="off" required>
+        <button class="button" type="submit">Open my heart</button>
+      </form>
+      <p class="error" id="gate-error" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="site" id="site">
+    <header>
+      <div class="brand">Lyza <span class="brand-hearts">♥♥♥</span></div>
+      <nav aria-label="Main navigation">
+        <a href="memories.html">Memories</a>
+        <a href="love-notes.html">Love notes</a>
+        <a href="our-story.html">Our story</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="welcome-title">
+        <div class="hero-inner">
+          <p class="eyebrow">Made with all my love</p>
+          <h1 id="welcome-title" class="marquee-heading">
+            <span class="marquee-track">
+              <span>For my favorite person</span>
+              <span aria-hidden="true">For my favorite person</span>
+            </span>
+          </h1>
+          <p class="script">Every little moment with you is my favorite.</p>
+          <p class="hero-copy">This is our little corner of the world—a place for the moments, words, and stories that make us <span class="love-word">us</span>.</p>
+          <a class="scroll-link" href="memories.html">Come see what I saved ↓</a>
+        </div>
+      </section>
+      <section class="video-gallery" aria-labelledby="video-gallery-title">
+        <div class="photo-gallery-heading">
+          <h2 id="video-gallery-title">Moving video memories ♥</h2>
+          <button class="add-picture" id="add-video" type="button" aria-label="Add videos to our moving video gallery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="13" height="14" rx="2"></rect>
+              <path d="m16 10 5-3v10l-5-3M9 9l4 3-4 3z"></path>
+            </svg>
+            Add videos
+          </button>
+          <input class="photo-input" id="video-picker" type="file" accept="video/*" multiple aria-label="Choose videos to add">
+        </div>
+        <p class="photo-status" id="cloud-status" role="status" aria-live="polite">Connecting to shared photos and videos…</p>
+        <p class="photo-status" id="video-status" role="status" aria-live="polite"></p>
+        <p class="video-empty" id="video-empty">Add a video to see your moving memories here. Videos play muted and loop.</p>
+        <div class="photo-marquee" id="video-marquee" aria-label="Moving gallery of our videos" hidden>
+          <div class="photo-track" id="video-track">
+            <div class="photo-group" id="video-group"></div>
+            <div class="photo-group" id="video-group-copy" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+      <section class="photo-gallery" aria-labelledby="gallery-title">
+        <div class="photo-gallery-heading">
+          <h2 id="gallery-title">Our favorite moments ♥</h2>
+          <button class="add-picture" id="add-picture" type="button" aria-label="Add pictures to our moving photo gallery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <circle cx="8.5" cy="9" r="1.5"></circle>
+              <path d="m21 15-5-5L5 20m11-12v6m-3-3h6"></path>
+            </svg>
+            Add pictures
+          </button>
+          <input class="photo-input" id="picture-picker" type="file" accept="image/*" multiple aria-label="Choose pictures to add">
+        </div>
+        <p class="photo-status" id="photo-status" role="status" aria-live="polite"></p>
+        <div class="photo-marquee" aria-label="Moving gallery of our photos">
+          <div class="photo-track" id="photo-track">
+            <div class="photo-group" id="photo-group"></div>
+            <div class="photo-group" id="photo-group-copy" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Made for you, with <span>♥</span> and all my favorite memories.</footer>
+  </div>
+
+  <dialog class="media-viewer" id="media-viewer" aria-label="Photo and video viewer">
+    <div class="viewer-toolbar">
+      <button class="viewer-button" id="viewer-previous" type="button" aria-label="Previous picture or video">←</button>
+      <button class="viewer-button" id="viewer-next" type="button" aria-label="Next picture or video">→</button>
+      <button class="viewer-button" id="viewer-close" type="button" aria-label="Close viewer">×</button>
+    </div>
+    <div class="viewer-stage" id="viewer-stage"></div>
+    <p class="viewer-caption" id="viewer-caption"></p>
+  </dialog>
+
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script>
+    // Change this to your own private word before sharing the page.
+    const SECRET_WORD = "forever";
+    const defaultGalleryItems = [
+      { id: "default-photo-1", media_type: "image", source_url: "assets/IMG_20261215_205826_554.jpg", alt: "A favorite school memory together" },
+      { id: "default-photo-2", media_type: "image", source_url: "assets/IMG_20261215_221232_894.jpg", alt: "A school day with friends" },
+      { id: "default-photo-3", media_type: "image", source_url: "assets/IMG_20261215_221254_036.jpg", alt: "A favorite portrait at school" },
+      { id: "default-photo-4", media_type: "image", source_url: "assets/IMG_20261215_221307_342.jpg", alt: "A happy moment together" },
+      { id: "default-photo-5", media_type: "image", source_url: "assets/IMG_20261215_221315_007.jpg", alt: "A favorite school memory together" },
+      { id: "default-photo-6", media_type: "image", source_url: "assets/IMG_20261216_123344_056.jpg", alt: "A smiling school memory" }
+    ];
+    let galleryItems = [];
+    let cloudReady = false;
+    let currentViewerIndex = 0;
+
+    function setGalleryStatus(id, message) {
+      document.getElementById(id).textContent = message;
+    }
+
+    function galleryFailure(action, error, statusId) {
+      console.error(action, error);
+      setGalleryStatus(statusId, action + " " + error.message);
+    }
+
+    function setGalleryControls(enabled) {
+      ["add-picture", "add-video"].forEach((id) => {
+        document.getElementById(id).disabled = !enabled;
+      });
+    }
+
+    function renderGalleryCards(items, group, copy, mediaType) {
+      group.replaceChildren();
+      copy.replaceChildren();
+      items.forEach((item) => {
+        for (const [target, isCopy] of [[group, false], [copy, true]]) {
+          const card = document.createElement("div");
+          card.className = "photo-card" + (mediaType === "video" ? " video-card" : "");
+          const media = document.createElement(mediaType === "video" ? "video" : "img");
+          media.src = item.src;
+          media.alt = mediaType === "image" ? item.label : "";
+          media.loading = "lazy";
+          media.tabIndex = isCopy ? -1 : 0;
+          if (mediaType === "video") {
+            media.muted = true;
+            media.loop = true;
+            media.autoplay = true;
+            media.playsInline = true;
+            media.preload = "metadata";
+            media.setAttribute("aria-label", item.label);
+          }
+          if (!isCopy) {
+            media.setAttribute("role", "button");
+            media.setAttribute("aria-label", "View larger: " + item.label);
+            media.addEventListener("click", () => openMediaViewer(galleryItems.indexOf(item)));
+            media.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openMediaViewer(galleryItems.indexOf(item));
+              }
+            });
+          }
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "photo-delete";
+          remove.textContent = "×";
+          remove.disabled = isCopy || !cloudReady;
+          remove.setAttribute("aria-label", "Delete " + (mediaType === "video" ? "video: " : "picture: ") + item.label);
+          if (!isCopy) remove.addEventListener("click", () => deleteMedia(item, remove, mediaType === "video" ? "video-status" : "photo-status"));
+          card.append(media, remove);
+          target.append(card);
+        }
+      });
+    }
+
+    function renderGalleries(rows) {
+      galleryItems = rows.map((row) => ({
+        ...row,
+        type: row.media_type,
+        src: loveCloud.mediaUrl(row),
+        label: row.alt || row.name || "A favorite memory"
+      }));
+      renderGalleryCards(
+        galleryItems.filter((item) => item.type === "image"),
+        document.getElementById("photo-group"),
+        document.getElementById("photo-group-copy"),
+        "image"
+      );
+      const videos = galleryItems.filter((item) => item.type === "video");
+      document.getElementById("video-marquee").hidden = videos.length === 0;
+      document.getElementById("video-empty").hidden = videos.length > 0;
+      renderGalleryCards(
+        videos,
+        document.getElementById("video-group"),
+        document.getElementById("video-group-copy"),
+        "video"
+      );
+    }
+
+    function showViewerItem(index) {
+      if (galleryItems.length === 0) return;
+      currentViewerIndex = (index + galleryItems.length) % galleryItems.length;
+      const item = galleryItems[currentViewerIndex];
+      const stage = document.getElementById("viewer-stage");
+      stage.replaceChildren();
+      const media = document.createElement(item.type === "video" ? "video" : "img");
+      media.src = item.src;
+      if (item.type === "video") {
+        media.controls = true;
+        media.autoplay = true;
+        media.playsInline = true;
+      } else {
+        media.alt = item.label;
+      }
+      stage.append(media);
+      document.getElementById("viewer-caption").textContent =
+        item.label + " · " + (currentViewerIndex + 1) + " of " + galleryItems.length;
+    }
+
+    function openMediaViewer(index) {
+      showViewerItem(index);
+      const viewer = document.getElementById("media-viewer");
+      if (!viewer.open) viewer.showModal();
+    }
+
+    document.getElementById("viewer-close").addEventListener("click", () => {
+      document.getElementById("media-viewer").close();
+    });
+    document.getElementById("viewer-previous").addEventListener("click", () => {
+      showViewerItem(currentViewerIndex - 1);
+    });
+    document.getElementById("viewer-next").addEventListener("click", () => {
+      showViewerItem(currentViewerIndex + 1);
+    });
+    document.getElementById("media-viewer").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+    document.getElementById("media-viewer").addEventListener("close", () => {
+      document.getElementById("viewer-stage").replaceChildren();
+    });
+
+    async function deleteMedia(item, button, statusId) {
+      button.disabled = true;
+      try {
+        await loveCloud.deleteGalleryItem(item);
+        renderGalleries(await loveCloud.listGallery());
+        setGalleryStatus(statusId, "Deleted and synced for everyone.");
+      } catch (error) {
+        button.disabled = false;
+        galleryFailure("Could not delete media.", error, statusId);
+      }
+    }
+
+    async function refreshGallery() {
+      renderGalleries(await loveCloud.listGallery());
+    }
+
+    function readLegacyGallery() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("our-little-love-photos");
+        request.onsuccess = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains("photos")) {
+            database.close();
+            resolve([]);
+            return;
+          }
+          const read = database.transaction("photos", "readonly").objectStore("photos").getAll();
+          read.onsuccess = () => {
+            database.close();
+            resolve(read.result);
+          };
+          read.onerror = () => {
+            database.close();
+            reject(read.error);
+          };
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function migrateLegacyGallery() {
+      const migrationKey = "love-cloud-gallery-migrated";
+      if (localStorage.getItem(migrationKey) === "true") return;
+      const oldItems = await readLegacyGallery();
+      const remoteItems = await loveCloud.listGallery();
+      for (const oldItem of oldItems) {
+        if (oldItem.kind === "hidden-default") {
+          const matchingDefault = remoteItems.find((item) => item.source_url === oldItem.source);
+          if (matchingDefault) await loveCloud.deleteGalleryItem(matchingDefault);
+        } else if (oldItem.blob) {
+          await loveCloud.uploadMedia(oldItem.blob, oldItem.kind === "video" ? "video" : "image");
+        }
+      }
+      localStorage.setItem(migrationKey, "true");
+    }
+
+    async function connectGallery() {
+      if (!window.loveCloud || !loveCloud.isConfigured) {
+        setGalleryStatus("cloud-status", "Cloud sync is not configured. Add your Supabase URL and anon key in supabase-config.js.");
+        setGalleryControls(false);
+        renderGalleries(defaultGalleryItems);
+        return;
+      }
+      try {
+        cloudReady = true;
+        setGalleryControls(true);
+        await migrateLegacyGallery();
+        renderGalleries(await loveCloud.listGallery());
+        setGalleryStatus("cloud-status", "Photos and videos sync live for everyone.");
+        loveCloud.subscribeGallery(() => {
+          refreshGallery().catch((error) => galleryFailure("Could not refresh shared media.", error, "cloud-status"));
+        }, (status, error) => {
+          if (status === "SUBSCRIBED") setGalleryStatus("cloud-status", "Photos and videos sync live for everyone.");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            galleryFailure("Live gallery sync disconnected.", error || new Error(status), "cloud-status");
+          }
+        });
+      } catch (error) {
+        cloudReady = false;
+        setGalleryControls(false);
+        renderGalleries(defaultGalleryItems);
+        galleryFailure("Could not connect to shared media.", error, "cloud-status");
+      }
+    }
+    setGalleryControls(false);
+    connectGallery();
+
+    document.getElementById("add-picture").addEventListener("click", () => {
+      document.getElementById("picture-picker").click();
+    });
+
+    document.getElementById("add-video").addEventListener("click", () => {
+      document.getElementById("video-picker").click();
+    });
+
+    async function saveMediaFiles(picker, statusId, kind, mimePrefix) {
+      const files = Array.from(picker.files || []).filter((file) => file.type.startsWith(mimePrefix));
+      if (files.length === 0) {
+        picker.value = "";
+        setGalleryStatus(statusId, "Choose one or more " + (kind === "video" ? "video" : "image") + " files to add.");
+        return;
+      }
+
+      if (!cloudReady) {
+        picker.value = "";
+        setGalleryStatus(statusId, "Cloud sync is not ready. Check the Supabase setup, then try again.");
+        return;
+      }
+
+      setGalleryStatus(statusId, "Uploading " + files.length + " file(s)…");
+      try {
+        for (const file of files) await loveCloud.uploadMedia(file, kind === "video" ? "video" : "image");
+        picker.value = "";
+        await refreshGallery();
+        setGalleryStatus(statusId, "Uploaded and syncing for everyone.");
+      } catch (error) {
+        galleryFailure("Could not upload media.", error, statusId);
+      }
+    }
+
+    document.getElementById("picture-picker").addEventListener("change", (event) => {
+      saveMediaFiles(event.currentTarget, "photo-status", "added", "image/");
+    });
+    document.getElementById("video-picker").addEventListener("change", (event) => {
+      saveMediaFiles(event.currentTarget, "video-status", "video", "video/");
+    });
+
+    document.getElementById("unlock-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entered = document.getElementById("secret-word").value.trim();
+      const error = document.getElementById("gate-error");
+      if (entered.toLocaleLowerCase() !== SECRET_WORD.toLocaleLowerCase()) {
+        error.textContent = "That’s not our secret word. Try again, sweetheart.";
+        return;
+      }
+      error.textContent = "";
+      document.body.classList.remove("locked");
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("site").classList.add("visible");
+    });
+
+    const hearts = document.getElementById("hearts");
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart";
+      heart.textContent = i % 3 === 0 ? "♥" : "♡";
+      heart.style.left = (Math.random() * 100) + "%";
+      heart.style.fontSize = (14 + Math.random() * 20) + "px";
+      heart.style.animationDuration = (13 + Math.random() * 13) + "s";
+      heart.style.animationDelay = (-Math.random() * 24) + "s";
+      hearts.append(heart);
+    }
+  </script>
+</body>
+</html>

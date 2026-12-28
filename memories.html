@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090709">
+  <title>Our Memories</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff1f4;
+      --muted: #c9aeb7;
+      --pink: #f4748f;
+      --rose: #ff829f;
+      --black: #090709;
+      --card: #171115;
+      --line: #38212a;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--black);
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(9, 7, 9, .97);
+    }
+    .gate[hidden] { display: none; }
+    .gate-card {
+      width: min(100%, 470px);
+      padding: clamp(30px, 7vw, 56px);
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+    }
+    .gate-card .gate-heart { margin-bottom: 12px; color: #ff1937; font-size: 46px; }
+    .gate-card h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+    .gate-card > p:not(.eyebrow) { color: var(--muted); line-height: 1.7; }
+    .gate-form { display: flex; gap: 10px; margin-top: 24px; }
+    .gate-error { min-height: 1.4em; margin: 12px 0 0; color: #ff829f; font-size: .9rem; }
+
+    .hearts { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .heart {
+      position: absolute;
+      bottom: -50px;
+      color: rgba(255, 25, 55, .8);
+      animation: float-up linear infinite;
+      user-select: none;
+    }
+    @keyframes float-up {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      12% { opacity: .8; }
+      88% { opacity: .65; }
+      to { transform: translateY(-115vh) rotate(28deg); opacity: 0; }
+    }
+
+    header, main, footer { position: relative; z-index: 1; }
+    header {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px clamp(20px, 7vw, 90px);
+      background: rgba(23, 17, 21, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .brand { color: var(--rose); font-family: Georgia, serif; font-size: 1.2rem; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { color: var(--muted); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--rose); }
+
+    main { width: min(100% - 36px, 980px); margin: 0 auto; }
+    .hero { padding: clamp(65px, 12vw, 130px) 10px 60px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--rose);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+    h1 { margin: 0; font-size: clamp(2.8rem, 9vw, 5.2rem); }
+    .intro { max-width: 570px; margin: 18px auto 0; color: var(--muted); line-height: 1.8; }
+
+    .memories-panel {
+      margin: 0 0 28px;
+      padding: clamp(24px, 5vw, 48px);
+      background: rgba(9, 7, 9, .92);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+    }
+    .section-heading { margin-bottom: 30px; text-align: center; }
+    .section-heading h2 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); }
+    .section-heading p:last-child { margin: 0; color: var(--muted); }
+    .memory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 17px; }
+    .memory-card, .empty-state, .form-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 19px;
+    }
+    .memory-card { position: relative; min-height: 165px; padding: 22px; }
+    .sync-status { color: var(--muted); font-size: .88rem; text-align: center; }
+    .memory-date { margin-bottom: 10px; color: var(--rose); font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .memory-card h3 { margin: 0 32px 9px 0; font-size: 1.35rem; }
+    .memory-card p { margin: 0; color: var(--muted); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entry-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 5px;
+    }
+    .entry-actions button {
+      padding: 5px 9px;
+      color: var(--muted);
+      background: #090709;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: .8rem;
+    }
+    .entry-actions button:hover { color: var(--rose); border-color: var(--rose); }
+    .edit-form { display: grid; gap: 10px; }
+    .edit-form textarea { margin: 0; }
+    .edit-actions { display: flex; gap: 10px; }
+    .edit-actions button { flex: 1; }
+    .button.secondary { color: var(--rose); background: transparent; border: 1px solid var(--line); }
+    .button.secondary:hover { background: #38212a; }
+    .remove-button {
+      background: transparent;
+      border: 0;
+    }
+    .empty-state { grid-column: 1 / -1; padding: 28px; color: var(--muted); text-align: center; }
+
+    .form-card { max-width: 680px; margin: 28px auto 0; padding: clamp(20px, 4vw, 30px); }
+    .form-card h3 { margin: 0 0 17px; font-size: 1.5rem; text-align: center; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 13px 15px;
+      color: var(--ink);
+      background: var(--black);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: #806b73; }
+    input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(244, 116, 143, .14); }
+    textarea { min-height: 100px; margin-bottom: 12px; resize: vertical; }
+    .button {
+      width: 100%;
+      padding: 13px 18px;
+      color: white;
+      background: #bd4d6c;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 650;
+    }
+    .button:hover { background: #a63e5d; }
+
+    footer { padding: 36px 20px 50px; color: var(--muted); text-align: center; }
+    footer span { color: #ff1937; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 560px) {
+      header { align-items: flex-start; flex-direction: column; gap: 10px; }
+      nav { gap: 14px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-heart" aria-hidden="true">♥</div>
+      <p class="eyebrow">A little surprise for you</p>
+      <h1>Our secret place</h1>
+      <p>Type our secret word to open your memories.</p>
+      <form class="gate-form" id="unlock-form">
+        <label class="sr-only" for="secret-word">Secret word</label>
+        <input id="secret-word" type="password" placeholder="Our secret word" autocomplete="off" required>
+        <button class="button" type="submit">Open my heart</button>
+      </form>
+      <p class="gate-error" id="gate-error" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="page-content" hidden>
+  <header>
+    <a class="brand" href="index.html">♥ our little world</a>
+    <nav aria-label="Main navigation">
+      <a href="love-notes.html">Love notes</a>
+      <a href="our-story.html">Our story</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">The moments I keep replaying</p>
+      <h1 id="page-title">Our memories</h1>
+      <p class="intro">Every laugh, little adventure, and ordinary day made special by you. Add the moments you want us to remember forever.</p>
+    </section>
+
+    <section class="memories-panel" aria-labelledby="memories-heading">
+      <div class="section-heading">
+        <p class="eyebrow">A collection of us</p>
+        <h2 id="memories-heading">Little moments, big love</h2>
+        <p>Memories sync live between visitors through Supabase.</p>
+      </div>
+      <p class="sync-status" id="sync-status" role="status" aria-live="polite">Connecting to shared memories…</p>
+      <div class="memory-grid" id="memories-list" aria-live="polite"></div>
+      <form class="form-card" id="memory-form">
+        <h3>Save a new memory</h3>
+        <div class="form-row">
+          <label><span class="sr-only">Memory title</span><input name="title" placeholder="What happened?" maxlength="70" required></label>
+          <label><span class="sr-only">Date or occasion</span><input name="date" placeholder="When? (optional)" maxlength="40"></label>
+        </div>
+        <label><span class="sr-only">Memory details</span><textarea name="text" placeholder="Tell the little story..." maxlength="500" required></textarea></label>
+        <button class="button" type="submit">Save this memory ♥</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>Made for you, with <span>♥</span> and all my favorite memories. &nbsp;·&nbsp; <a class="brand" href="index.html">Back to our home</a></footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script>
+    const SECRET_WORD = "forever";
+    const STORAGE_KEY = "our-little-love-story-v1";
+    const starterMemories = [
+      { title: "That first hello", date: "The beginning", text: "The day an ordinary moment turned into the start of my favorite story." },
+      { title: "Our kind of perfect", date: "A favorite day", text: "Laughing together, forgetting the time, and wishing the day would last a little longer." },
+      { title: "My happy place", date: "Any day with you", text: "No matter where we are, being beside you always feels like home." }
+    ];
+
+    function readStoredMemories() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return null;
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed.memories) ? parsed.memories : null;
+      } catch (error) {
+        console.error("Could not load saved memories.", error);
+        return null;
+      }
+    }
+
+    function loadMemories() {
+      return readStoredMemories() || starterMemories.map((memory) => ({ ...memory }));
+    }
+
+    function setSyncStatus(message) {
+      document.getElementById("sync-status").textContent = message;
+    }
+
+    function reportSyncError(action, error) {
+      console.error(action, error);
+      setSyncStatus(action + " " + error.message);
+    }
+
+    function setEditingEnabled(enabled) {
+      document.querySelectorAll(".entry-actions button, #memory-form input, #memory-form textarea, #memory-form button")
+        .forEach((control) => { control.disabled = !enabled; });
+    }
+
+    function cloudEntry(row) {
+      return { id: row.id, title: row.title, date: row.date, text: row.content };
+    }
+
+    async function refreshMemories() {
+      memories = (await loveCloud.listEntries("memories")).map(cloudEntry);
+      renderMemories();
+    }
+
+    async function saveMemory(memory) {
+      try {
+        setSyncStatus("Saving your memory…");
+        await loveCloud.updateEntry(memory.id, memory);
+        await refreshMemories();
+        setSyncStatus("Changes saved and syncing live.");
+      } catch (error) {
+        try {
+          await refreshMemories();
+        } catch (refreshError) {
+          console.error("Could not reload memories after the save failed.", refreshError);
+        }
+        reportSyncError("Could not save your memory.", error);
+      }
+    }
+
+    function startEdit(entry, fields, onSave, onCancel) {
+      const form = document.createElement("form");
+      form.className = "edit-form";
+      fields.forEach((field) => {
+        const label = document.createElement("label");
+        const hiddenLabel = document.createElement("span");
+        hiddenLabel.className = "sr-only";
+        hiddenLabel.textContent = field.label;
+        const control = document.createElement(field.multiline ? "textarea" : "input");
+        if (!field.multiline) control.type = "text";
+        control.name = field.name;
+        control.placeholder = field.label;
+        control.maxLength = field.maxLength;
+        control.value = entry[field.name] || "";
+        control.required = Boolean(field.required);
+        label.append(hiddenLabel, control);
+        form.append(label);
+      });
+      const actions = document.createElement("div");
+      actions.className = "edit-actions";
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.className = "button";
+      save.textContent = "Save changes";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "button secondary";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", onCancel);
+      actions.append(save, cancel);
+      form.append(actions);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(form).entries());
+        Object.entries(values).forEach(([name, value]) => { entry[name] = value.trim(); });
+        onSave();
+      });
+      return form;
+    }
+
+    let memories = loadMemories();
+    let cloudReady = false;
+    const list = document.getElementById("memories-list");
+
+    function renderMemories() {
+      list.replaceChildren();
+      if (memories.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No memories saved yet. Add your first little moment below. ♥";
+        list.append(empty);
+        return;
+      }
+
+      memories.forEach((memory, index) => {
+        const card = document.createElement("article");
+        card.className = "memory-card";
+        const date = document.createElement("div");
+        date.className = "memory-date";
+        date.textContent = memory.date || "A little moment";
+        const title = document.createElement("h3");
+        title.textContent = memory.title || "A sweet moment";
+        const text = document.createElement("p");
+        text.textContent = memory.text || "";
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.setAttribute("aria-label", "Edit " + (memory.title || "memory"));
+        edit.addEventListener("click", () => {
+          card.replaceChildren(startEdit(memory, [
+            { name: "title", label: "Memory title", maxLength: 70, required: true },
+            { name: "date", label: "Date or occasion", maxLength: 40 },
+            { name: "text", label: "Memory details", maxLength: 500, required: true, multiline: true }
+          ], () => { saveMemory(memory); }, renderMemories));
+          card.querySelector("input").focus();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-button";
+        remove.disabled = !cloudReady;
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + (memory.title || "memory"));
+        remove.addEventListener("click", () => {
+          deleteMemory(memory);
+        });
+        edit.disabled = !cloudReady;
+        actions.append(edit, remove);
+        card.append(date, title, text, actions);
+        list.append(card);
+      });
+    }
+
+    async function deleteMemory(memory) {
+      try {
+        setSyncStatus("Deleting memory…");
+        await loveCloud.deleteEntry(memory.id);
+        await refreshMemories();
+        setSyncStatus("Memory deleted and synced.");
+      } catch (error) {
+        reportSyncError("Could not delete memory.", error);
+      }
+    }
+
+    document.getElementById("memory-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form).entries());
+      const entry = {
+        title: values.title.trim(),
+        date: values.date.trim(),
+        text: values.text.trim()
+      };
+      loveCloud.addEntry("memories", entry)
+        .then(async () => {
+          form.reset();
+          await refreshMemories();
+          setSyncStatus("Memory saved and syncing live.");
+        })
+        .catch((error) => reportSyncError("Could not add memory.", error));
+    });
+
+    renderMemories();
+    setEditingEnabled(false);
+
+    async function connectMemories() {
+      if (!window.loveCloud || !loveCloud.isConfigured) {
+        setSyncStatus("Cloud sync is not configured. Add your Supabase URL and anon key in supabase-config.js.");
+        return;
+      }
+      try {
+        memories = (await loveCloud.initializeEntries("memories", readStoredMemories(), starterMemories)).map(cloudEntry);
+        cloudReady = true;
+        renderMemories();
+        setEditingEnabled(true);
+        setSyncStatus("Live sync connected.");
+        loveCloud.subscribeEntries(() => {
+          refreshMemories().catch((error) => reportSyncError("Could not refresh synced memories.", error));
+        }, (status, error) => {
+          if (status === "SUBSCRIBED") setSyncStatus("Live sync connected.");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            reportSyncError("Live sync disconnected.", error || new Error(status));
+          }
+        });
+      } catch (error) {
+        reportSyncError("Could not connect to shared memories.", error);
+      }
+    }
+    connectMemories();
+
+    document.getElementById("unlock-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entered = document.getElementById("secret-word").value.trim();
+      const error = document.getElementById("gate-error");
+      if (entered.toLocaleLowerCase() !== SECRET_WORD.toLocaleLowerCase()) {
+        error.textContent = "That’s not our secret word. Try again, sweetheart.";
+        return;
+      }
+      error.textContent = "";
+      document.getElementById("gate").hidden = true;
+      document.getElementById("page-content").hidden = false;
+    });
+
+    const hearts = document.getElementById("hearts");
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart";
+      heart.textContent = i % 3 === 0 ? "♥" : "♡";
+      heart.style.left = (Math.random() * 100) + "%";
+      heart.style.fontSize = (14 + Math.random() * 20) + "px";
+      heart.style.animationDuration = (13 + Math.random() * 13) + "s";
+      heart.style.animationDelay = (-Math.random() * 24) + "s";
+      hearts.append(heart);
+    }
+  </script>
+</body>
+</html>

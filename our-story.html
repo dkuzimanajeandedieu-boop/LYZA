@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090709">
+  <title>Our Story</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff1f4;
+      --muted: #c9aeb7;
+      --pink: #f4748f;
+      --rose: #ff829f;
+      --black: #090709;
+      --card: #171115;
+      --line: #38212a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: var(--black); font-family: "Segoe UI", "Trebuchet MS", sans-serif; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .gate { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; background: rgba(9, 7, 9, .97); }
+    .gate[hidden] { display: none; }
+    .gate-card { width: min(100%, 470px); padding: clamp(30px, 7vw, 56px); text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 28px; }
+    .gate-heart { margin-bottom: 12px; color: #ff1937; font-size: 46px; }
+    .gate-card h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+    .gate-card > p:not(.eyebrow) { color: var(--muted); line-height: 1.7; }
+    .gate-form { display: flex; gap: 10px; margin-top: 24px; }
+    .gate-error { min-height: 1.4em; margin: 12px 0 0; color: var(--rose); font-size: .9rem; }
+    .hearts { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .heart { position: absolute; bottom: -50px; color: rgba(255, 25, 55, .8); animation: float-up linear infinite; user-select: none; }
+    @keyframes float-up { from { transform: translateY(0) rotate(0deg); opacity: 0; } 12% { opacity: .8; } 88% { opacity: .65; } to { transform: translateY(-115vh) rotate(28deg); opacity: 0; } }
+    header, main, footer { position: relative; z-index: 1; }
+    header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px clamp(20px, 7vw, 90px); background: rgba(23, 17, 21, .92); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+    .brand { color: var(--rose); font-family: Georgia, serif; font-size: 1.2rem; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { color: var(--muted); font-size: .9rem; text-decoration: none; }
+    nav a:hover, .footer-link:hover { color: var(--rose); }
+    main { width: min(100% - 36px, 980px); margin: 0 auto; }
+    .hero { padding: clamp(65px, 12vw, 130px) 10px 60px; text-align: center; }
+    .eyebrow { margin: 0 0 13px; color: var(--rose); font-size: .76rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+    h1 { margin: 0; font-size: clamp(2.8rem, 9vw, 5.2rem); }
+    .intro { max-width: 570px; margin: 18px auto 0; color: var(--muted); line-height: 1.8; }
+    .panel { margin-bottom: 28px; padding: clamp(24px, 5vw, 48px); background: rgba(9, 7, 9, .92); border: 1px solid var(--line); border-radius: 28px; }
+    .section-heading { margin-bottom: 30px; text-align: center; }
+    .section-heading h2 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); }
+    .section-heading p:last-child { margin: 0; color: var(--muted); }
+    .story-list { max-width: 720px; margin: 0 auto; }
+    .story-item { position: relative; margin-left: 13px; padding: 0 0 30px 30px; border-left: 1px solid #8e465d; }
+    .story-item::before { position: absolute; top: 2px; left: -7px; width: 13px; height: 13px; background: var(--pink); border: 3px solid var(--black); border-radius: 50%; content: ""; }
+    .story-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .story-date { color: var(--rose); font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .story-item h3 { margin: 7px 34px 8px 0; font-size: 1.4rem; }
+    .story-item p { margin: 0; color: var(--muted); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sync-status { color: var(--muted); font-size: .88rem; text-align: center; }
+    .entry-actions { position: absolute; top: 0; right: 0; display: flex; gap: 5px; }
+    .entry-actions button { padding: 5px 9px; color: var(--muted); background: var(--black); border: 1px solid var(--line); border-radius: 9px; font-size: .8rem; }
+    .entry-actions button:hover { color: var(--rose); border-color: var(--rose); }
+    .remove-button { background: transparent !important; border: 0 !important; }
+    .edit-form { display: grid; gap: 10px; }
+    .edit-form textarea { margin: 0; }
+    .edit-actions { display: flex; gap: 10px; }
+    .edit-actions button { flex: 1; }
+    .button.secondary { color: var(--rose); background: transparent; border: 1px solid var(--line); }
+    .button.secondary:hover { background: #38212a; }
+    .empty-state, .form-card { background: var(--card); border: 1px solid var(--line); border-radius: 19px; }
+    .empty-state { padding: 28px; color: var(--muted); text-align: center; }
+    .form-card { max-width: 680px; margin: 28px auto 0; padding: clamp(20px, 4vw, 30px); }
+    .form-card h3 { margin: 0 0 17px; font-size: 1.5rem; text-align: center; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    input, textarea { width: 100%; min-width: 0; padding: 13px 15px; color: var(--ink); background: var(--black); border: 1px solid var(--line); border-radius: 12px; outline: none; }
+    input::placeholder, textarea::placeholder { color: #806b73; }
+    input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(244, 116, 143, .14); }
+    textarea { min-height: 100px; margin-bottom: 12px; resize: vertical; }
+    .button { width: 100%; padding: 13px 18px; color: white; background: #bd4d6c; border: 0; border-radius: 12px; font-weight: 650; }
+    .button:hover { background: #a63e5d; }
+    footer { padding: 36px 20px 50px; color: var(--muted); text-align: center; }
+    footer span { color: #ff1937; }
+    .footer-link { color: var(--rose); text-decoration: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 560px) { header { align-items: flex-start; flex-direction: column; gap: 10px; } nav { gap: 14px; } .form-row { grid-template-columns: 1fr; } .gate-form { flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-heart" aria-hidden="true">♥</div>
+      <p class="eyebrow">A little surprise for you</p>
+      <h1>Our secret place</h1>
+      <p>Type our secret word to read our story.</p>
+      <form class="gate-form" id="unlock-form">
+        <label class="sr-only" for="secret-word">Secret word</label>
+        <input id="secret-word" type="password" placeholder="Our secret word" autocomplete="off" required>
+        <button class="button" type="submit">Open my heart</button>
+      </form>
+      <p class="gate-error" id="gate-error" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="page-content" hidden>
+    <header>
+      <a class="brand" href="index.html">♥ our little world</a>
+      <nav aria-label="Main navigation">
+        <a href="memories.html">Memories</a>
+        <a href="love-notes.html">Love notes</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Still my favorite story</p>
+        <h1 id="page-title">Our story</h1>
+        <p class="intro">Every chapter is better with you in it. Here’s to the moments that brought us together and all the ones still waiting for us.</p>
+      </section>
+      <section class="panel" aria-labelledby="story-heading">
+        <div class="section-heading">
+          <p class="eyebrow">A collection of chapters</p>
+          <h2 id="story-heading">Our journey together</h2>
+          <p>Story chapters sync live between visitors through Supabase.</p>
+        </div>
+        <p class="sync-status" id="sync-status" role="status" aria-live="polite">Connecting to the shared story…</p>
+        <div class="story-list" id="story-list" aria-live="polite"></div>
+        <form class="form-card" id="story-form">
+          <h3>Add a chapter to our story</h3>
+          <div class="form-row">
+            <label><span class="sr-only">Chapter title</span><input name="title" placeholder="Chapter title" maxlength="70" required></label>
+            <label><span class="sr-only">Chapter date</span><input name="date" placeholder="When? (optional)" maxlength="40"></label>
+          </div>
+          <label><span class="sr-only">Chapter details</span><textarea name="text" placeholder="Tell this part of our story..." maxlength="500" required></textarea></label>
+          <button class="button" type="submit">Add to our story ♥</button>
+        </form>
+      </section>
+    </main>
+    <footer>Made for you, with <span>♥</span>. &nbsp;·&nbsp; <a class="footer-link" href="index.html">Back to our home</a></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script>
+    const SECRET_WORD = "forever";
+    const STORAGE_KEY = "our-little-love-story-v1";
+    const starterStories = [
+      { title: "The beginning of us", date: "Once upon a time", text: "Two lives crossed paths, and somehow everything got a little more beautiful from then on." },
+      { title: "Our little adventures", date: "Since then", text: "We keep collecting inside jokes, unexpected adventures, and tiny moments that mean everything." }
+    ];
+
+    function readStoredStories() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return null;
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed.stories) ? parsed.stories : null;
+      } catch (error) {
+        console.error("Could not load saved story chapters.", error);
+        return null;
+      }
+    }
+
+    function loadStories() {
+      return readStoredStories() || starterStories.map((story) => ({ ...story }));
+    }
+
+    let stories = loadStories();
+    const list = document.getElementById("story-list");
+
+    let cloudReady = false;
+
+    function setSyncStatus(message) {
+      document.getElementById("sync-status").textContent = message;
+    }
+
+    function reportSyncError(action, error) {
+      console.error(action, error);
+      setSyncStatus(action + " " + error.message);
+    }
+
+    function setEditingEnabled(enabled) {
+      document.querySelectorAll(".entry-actions button, #story-form input, #story-form textarea, #story-form button")
+        .forEach((control) => { control.disabled = !enabled; });
+    }
+
+    function cloudEntry(row) {
+      return { id: row.id, title: row.title, date: row.date, text: row.content };
+    }
+
+    async function refreshStories() {
+      stories = (await loveCloud.listEntries("stories")).map(cloudEntry);
+      renderStories();
+    }
+
+    async function saveStory(story) {
+      try {
+        setSyncStatus("Saving your story chapter…");
+        await loveCloud.updateEntry(story.id, story);
+        await refreshStories();
+        setSyncStatus("Changes saved and syncing live.");
+      } catch (error) {
+        try {
+          await refreshStories();
+        } catch (refreshError) {
+          console.error("Could not reload story chapters after the save failed.", refreshError);
+        }
+        reportSyncError("Could not save story chapter.", error);
+      }
+    }
+
+    function startEdit(entry, fields, onSave, onCancel) {
+      const form = document.createElement("form");
+      form.className = "edit-form";
+      fields.forEach((field) => {
+        const label = document.createElement("label");
+        const hiddenLabel = document.createElement("span");
+        hiddenLabel.className = "sr-only";
+        hiddenLabel.textContent = field.label;
+        const control = document.createElement(field.multiline ? "textarea" : "input");
+        if (!field.multiline) control.type = "text";
+        control.name = field.name;
+        control.placeholder = field.label;
+        control.maxLength = field.maxLength;
+        control.value = entry[field.name] || "";
+        control.required = Boolean(field.required);
+        label.append(hiddenLabel, control);
+        form.append(label);
+      });
+      const actions = document.createElement("div");
+      actions.className = "edit-actions";
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.className = "button";
+      save.textContent = "Save changes";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "button secondary";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", onCancel);
+      actions.append(save, cancel);
+      form.append(actions);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(form).entries());
+        Object.entries(values).forEach(([name, value]) => { entry[name] = value.trim(); });
+        onSave();
+      });
+      return form;
+    }
+
+    function renderStories() {
+      list.replaceChildren();
+      if (stories.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Our story is just beginning. Add the first chapter below. ♥";
+        list.append(empty);
+        return;
+      }
+      stories.forEach((story, index) => {
+        const chapter = document.createElement("article");
+        chapter.className = "story-item";
+        const date = document.createElement("div");
+        date.className = "story-date";
+        date.textContent = story.date || "A new chapter";
+        const title = document.createElement("h3");
+        title.textContent = story.title || "A chapter in our story";
+        const text = document.createElement("p");
+        text.textContent = story.text || "";
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.setAttribute("aria-label", "Edit " + (story.title || "chapter"));
+        edit.addEventListener("click", () => {
+          chapter.replaceChildren(startEdit(story, [
+            { name: "title", label: "Chapter title", maxLength: 70, required: true },
+            { name: "date", label: "Date or occasion", maxLength: 40 },
+            { name: "text", label: "Chapter details", maxLength: 500, required: true, multiline: true }
+          ], () => { saveStory(story); }, renderStories));
+          chapter.querySelector("input").focus();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-button";
+        remove.disabled = !cloudReady;
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + (story.title || "chapter"));
+        remove.addEventListener("click", () => {
+          deleteStory(story);
+        });
+        edit.disabled = !cloudReady;
+        actions.append(edit, remove);
+        chapter.append(date, title, text, actions);
+        list.append(chapter);
+      });
+    }
+
+    async function deleteStory(story) {
+      try {
+        setSyncStatus("Deleting story chapter…");
+        await loveCloud.deleteEntry(story.id);
+        await refreshStories();
+        setSyncStatus("Story chapter deleted and synced.");
+      } catch (error) {
+        reportSyncError("Could not delete story chapter.", error);
+      }
+    }
+
+    document.getElementById("story-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form).entries());
+      loveCloud.addEntry("stories", { title: values.title.trim(), date: values.date.trim(), text: values.text.trim() })
+        .then(async () => {
+          form.reset();
+          await refreshStories();
+          setSyncStatus("Story chapter saved and syncing live.");
+        })
+        .catch((error) => reportSyncError("Could not add story chapter.", error));
+    });
+
+    document.getElementById("unlock-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entered = document.getElementById("secret-word").value.trim();
+      const error = document.getElementById("gate-error");
+      if (entered.toLocaleLowerCase() !== SECRET_WORD.toLocaleLowerCase()) {
+        error.textContent = "That’s not our secret word. Try again, sweetheart.";
+        return;
+      }
+      error.textContent = "";
+      document.getElementById("gate").hidden = true;
+      document.getElementById("page-content").hidden = false;
+    });
+
+    renderStories();
+    setEditingEnabled(false);
+
+    async function connectStories() {
+      if (!window.loveCloud || !loveCloud.isConfigured) {
+        setSyncStatus("Cloud sync is not configured. Add your Supabase URL and anon key in supabase-config.js.");
+        return;
+      }
+      try {
+        stories = (await loveCloud.initializeEntries("stories", readStoredStories(), starterStories)).map(cloudEntry);
+        cloudReady = true;
+        renderStories();
+        setEditingEnabled(true);
+        setSyncStatus("Live sync connected.");
+        loveCloud.subscribeEntries(() => {
+          refreshStories().catch((error) => reportSyncError("Could not refresh synced story chapters.", error));
+        }, (status, error) => {
+          if (status === "SUBSCRIBED") setSyncStatus("Live sync connected.");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            reportSyncError("Live sync disconnected.", error || new Error(status));
+          }
+        });
+      } catch (error) {
+        reportSyncError("Could not connect to shared story.", error);
+      }
+    }
+    connectStories();
+    const hearts = document.getElementById("hearts");
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart";
+      heart.textContent = i % 3 === 0 ? "♥" : "♡";
+      heart.style.left = (Math.random() * 100) + "%";
+      heart.style.fontSize = (14 + Math.random() * 20) + "px";
+      heart.style.animationDuration = (13 + Math.random() * 13) + "s";
+      heart.style.animationDelay = (-Math.random() * 24) + "s";
+      hearts.append(heart);
+    }
+  </script>
+</body>
+</html>
